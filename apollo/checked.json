@@ -1,0 +1,17 @@
+{
+  "lanes": 5,
+  "roads": 5,
+  "links": 4,
+  "parking_spaces": 2,
+  "crosswalks": 1,
+  "overlaps": 3,
+  "round_trip": true,
+  "samples": {
+    "straight": 182,
+    "left": 184,
+    "reverse": 354,
+    "dock": 358,
+    "uturn": 242,
+    "crossing": 242
+  }
+}

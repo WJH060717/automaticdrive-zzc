@@ -1,0 +1,8 @@
+{
+  "trials": 260,
+  "groups": 52,
+  "states": 96874,
+  "largest_position_residual_m": 1.3075083493598635e-07,
+  "detector_examples": 6,
+  "regression_tests": "passed"
+}
