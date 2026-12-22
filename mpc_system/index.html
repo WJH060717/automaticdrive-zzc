@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>物流小车 · MPC 轨迹规划实验台</title><link rel="stylesheet" href="web/site.css"></head>
+<body>
+<header><div class="wrap top"><div class="logo"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 24h10a5 5 0 0 0 5-5v-3a5 5 0 0 1 5-5h6M5 17h6a3 3 0 0 0 3-3v-2a7 7 0 0 1 7-7h10M5 30h12a9 9 0 0 0 9-9v-1a3 3 0 0 1 3-3h2"/></svg></div>
+<h1>物流小车 <span>/</span> 轨迹规划实验台</h1><span class="tag">MPC</span>
+<nav><button id="live" class="chosen">闭环仿真</button><button id="report">实验结果</button></nav>
+<button id="help" class="secondary">使用说明</button></div></header>
+<main class="wrap">
+<section id="bench">
+<aside class="card"><div class="hrow"><h2>仿真设置</h2><button class="link" id="reset">恢复默认</button></div>
+<label for="scene">行驶场景</label><select id="scene"></select>
+<label for="mode">轨迹处理方式</label><select id="mode"></select>
+<label for="seed">初始横偏与航向偏差</label><select id="seed"></select>
+<div class="field"><label for="speed">目标速度</label><output id="speedText"></output></div><input type="range" id="speed" min="0.4" max="0.6" step=".05" value=".6">
+<div class="field"><label for="lag">转向延迟</label><output id="lagText"></output></div><input type="range" id="lag" min="0" max="8" step="1" value="3">
+<div id="ped" hidden><label><input type="checkbox" id="guard" checked> 预测行人占用并让行</label><div class="field"><label for="cross">行人过中心线时刻</label><output id="crossText"></output></div><input id="cross" type="range" min="5" max="12" step=".5" value="8"></div>
+<details><summary>车辆与延迟估计</summary><label for="car">车辆参数</label><select id="car"><option>基准车 · 轴距 1.05 m</option><option>短轴车 · 轴距 0.92 m</option><option>长轴车 · 轴距 1.26 m</option></select><label for="estimate">模型采用的延迟</label><select id="estimate"><option value="-1">与仿真设置一致</option></select></details>
+<button class="primary" id="run">运行对照仿真</button><small id="status" role="status">每组使用相同的车辆和初态</small>
+</aside>
+<div class="main">
+<div class="card view"><div class="viewport"><canvas id="map" role="img" aria-label="车辆与参考线的轨迹回放"></canvas>
+<div class="floating"><div class="kicker">园区试验场　/　独立仿真</div><h2 id="title"></h2></div>
+<div class="chip" id="badge"></div>
+<div class="legend"><b></b>参考路径<i></i>参考直通<em></em>所选方案</div>
+<button id="zoom" class="ghost">查看全图</button></div>
+<div class="controls"><button id="play" aria-label="播放或暂停">▶</button><input id="frame" type="range" min="0" max="100" value="0" aria-label="回放时间"><span id="time"></span><select id="rate" aria-label="播放倍率"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></div></div>
+<div class="card graph"><div class="hrow"><h2 id="unit">横向偏差 · cm</h2><div class="tabs"><button data-v="e" class="chosen">横偏</button><button data-v="rate">转向变化率</button><button data-v="v">车速</button><button data-v="a">加速度</button></div></div>
+<canvas id="plot" role="img" aria-label="逐时刻曲线对照"></canvas></div>
+</div>
+<div class="card full"><div class="hrow"><h2>本次对照 <small id="case"></small></h2><button id="download" class="secondary">导出本次 CSV ↓</button></div><div class="scroll"><table><thead><tr><th>方案</th><th>判定</th><th>平均横偏</th><th>终点偏差</th><th>转向速率 RMS</th><th>加速度 RMS</th><th>振荡</th><th>仿真时长</th><th>计算 P95</th></tr></thead><tbody id="rows"></tbody></table></div><small id="note"></small></div>
+</section>
+<section id="paper" hidden></section>
+<footer>仿真研究专用　·　数据在本地计算　·　不连接实车或在线控制通道</footer>
+</main>
+<dialog id="dialog"><div class="hrow"><h2>如何使用实验台</h2><button id="close" class="secondary">关闭</button></div>
+<h3>01　复现延迟倒车</h3><p>初始页面已经计算一次直线倒车。按播放键，观察橙线在延迟下的摆动。拖动时间轴或点击误差曲线可定位任一时刻。点击结果表中的方案可切换回放。</p>
+<h3>02　只改变一个条件</h3><p>将转向延迟调为 0，再点击“运行对照仿真”。试试窄道掉头、1.50 m/s、0.3 s 延迟。比较自适应与延迟裕量方案能否在道路内完成转弯。切换场景时会加载该场景的建议速度和延迟。CSV 包含七个方案的逐拍状态与判定。</p>
+<h3>03　读懂判据</h3><p>到达终点、位置误差 ≤20 cm、航向误差 ≤5°、整程不越界且不接触行人，入位还要求整车进入泊位。倒车用 12 秒滑窗检测横向振荡。时长不足单列。模拟延迟与代码计算时间分别统计。浏览器计时受系统精度影响。</p>
+<p>地图、速度、轴距和行人轨迹均为测试设定。直通方案直接跟踪参考路径。其余方案增加滚动优化中间层。所有方案沿用相同的下游跟踪器。</p></dialog>
+<script src="web/yard.js"></script><script src="web/planner.js"></script><script src="web/sim.js"></script><script src="web/results.js"></script><script src="web/app.js"></script></body></html>
